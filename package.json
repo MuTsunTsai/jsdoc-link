@@ -49,11 +49,11 @@
 		"watch": "tsc -watch -p ./"
 	},
 	"devDependencies": {
-		"@mutsuntsai/eslint": "^1.4.6",
-		"@types/node": "^25.7.0",
-		"@types/vscode": "^1.118.0",
+		"@mutsuntsai/eslint": "^1.6.0",
+		"@types/node": "^26.6.11",
+		"@types/vscode": "^1.146.0",
 		"@vscode/test-electron": "^2.5.2",
-		"eslint": "^10.3.0",
+		"eslint": "^10.16.0",
 		"typescript": "^6.0.3"
 	}
 }

@@ -11,13 +11,20 @@ const hiddenDecorationType = vs.window.createTextEditorDecorationType({
 });
 
 const commentPattern = /\/\*\*(.+?)\*\//gs;
-const linkPattern = /(\{@link(?:code|plain)?\s+)([^|}\s]+)(?:(?:\s*\|\s*|\s+)([^}\s][^}]*)|\s+)?\}/gs;
+const linkPattern =
+	/(\{@link(?:code|plain)?\s+)([^|}\s]+)(?:(?:\s*\|\s*|\s+)([^}\s][^}]*)|\s+)?\}/gs;
 
-const supportedLang = ["javascript", "typescript", "javascriptreact", "typescriptreact", "svelte", "vue"];
+const supportedLang = [
+	"javascript", "typescript",
+	"javascriptreact", "typescriptreact",
+	"svelte", "vue",
+];
 
 const documentLinkProvider: vs.DocumentLinkProvider<vs.DocumentLink> = {
 	provideDocumentLinks: document =>
-		scanDocument(document).map(decorator => decorator.link).filter(Boolean) as vs.DocumentLink[],
+		scanDocument(document)
+			.map(decorator => decorator.link)
+			.filter(Boolean) as vs.DocumentLink[],
 };
 
 /**
@@ -27,10 +34,14 @@ export function activate(context: vs.ExtensionContext): void {
 	const throttledProcess = throttle(process, THROTTLE_DELAY);
 
 	// Change editor tab, etc.
-	vs.window.onDidChangeActiveTextEditor(throttledProcess.skip, null, context.subscriptions);
+	vs.window.onDidChangeActiveTextEditor(
+		throttledProcess.skip, null, context.subscriptions
+	);
 
 	// When cursor moves or selection changes.
-	vs.window.onDidChangeTextEditorSelection(throttledProcess, null, context.subscriptions);
+	vs.window.onDidChangeTextEditorSelection(
+		throttledProcess, null, context.subscriptions
+	);
 
 	// When the content of the text is changed (by inputting etc.).
 	vs.workspace.onDidChangeTextDocument(event => {
@@ -38,7 +49,9 @@ export function activate(context: vs.ExtensionContext): void {
 		if(event.document == editor?.document) throttledProcess();
 	}, null, context.subscriptions);
 
-	vs.languages.registerDocumentLinkProvider(supportedLang, documentLinkProvider);
+	vs.languages.registerDocumentLinkProvider(
+		supportedLang, documentLinkProvider
+	);
 
 	throttledProcess.skip();
 }
@@ -117,9 +130,11 @@ function process(): void {
 	// Exclude selected ones
 	const selections = editor.selections;
 	const sets = scanDocument(document).filter(d =>
-		// for every selection in the editor, it must not intersect the decorator's range
+		// for every selection in the editor,
+		// it must not intersect the decorator's range
 		selections.every(selection =>
-			(selection.start.line > d.end.line) || (selection.end.line < d.start.line)
+			(selection.start.line > d.end.line) ||
+			(selection.end.line < d.start.line)
 		)
 	);
 
@@ -138,7 +153,11 @@ function process(): void {
 	editor.setDecorations(hiddenDecorationType, hidden);
 }
 
-function processLink(pos: number, text: string, document: vs.TextDocument): void {
+function processLink(
+	pos: number,
+	text: string,
+	document: vs.TextDocument
+): void {
 	let match: RegExpExecArray | null;
 	while(match = linkPattern.exec(text)) {
 		const s = pos + match.index;
@@ -169,7 +188,11 @@ function processLink(pos: number, text: string, document: vs.TextDocument): void
 	}
 }
 
-function createLink(match: RegExpExecArray, s: number, document: vs.TextDocument): vs.DocumentLink | undefined {
+function createLink(
+	match: RegExpExecArray,
+	s: number,
+	document: vs.TextDocument
+): vs.DocumentLink | undefined {
 	if(!/^(file:)?\.\.?\//.test(match[2])) return undefined;
 	return {
 		range: new vs.Range(
@@ -180,7 +203,11 @@ function createLink(match: RegExpExecArray, s: number, document: vs.TextDocument
 	};
 }
 
-function createRenderOption(start: vs.Position, end: vs.Position, contentText: string): vs.DecorationOptions {
+function createRenderOption(
+	start: vs.Position,
+	end: vs.Position,
+	contentText: string
+): vs.DecorationOptions {
 	return {
 		range: new vs.Range(start, end),
 		renderOptions: {
